@@ -1,0 +1,27 @@
+/* 站点自定义样式：只做小范围微调，避免覆盖主题自身的排版 */
+
+/* 行间公式过长时可横向滚动，不撑破正文 */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+}
+
+/* 正文图片统一圆角，与卡片风格一致 */
+#article-container img {
+  border-radius: 8px;
+}
+
+/* 表格在窄屏下可横向滚动 */
+#article-container table {
+  display: block;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  #article-container table {
+    display: table;
+    white-space: normal;
+  }
+}
