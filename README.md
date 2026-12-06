@@ -18,32 +18,57 @@ npm run build      # 生成静态文件到 public/
 
 ## 写一篇新文章
 
+### 方式一：从零开始
+
 ```bash
 hexo new post "文章标题"
 ```
 
-打开 `source/_posts/文章标题.md`，在 front-matter 里写分类和标签：
+会生成 `source/_posts/文章标题.md`，直接写正文即可。
+
+### 方式二：上传已经写好的 Markdown
+
+把文件复制到 `source/_posts/`，**文件名用英文或拼音**（它会成为网址，中文会变成 %E4%B8%AD 这种编码）：
+
+```bash
+copy "D:\某个文件夹\我的文章.md" "D:\MyBlog\source\_posts\java-collections.md"
+```
+
+然后确认文件开头有 front-matter（没有就补上，`---` 必须顶格）：
 
 ```yaml
 ---
-title: 文章标题
-date: 2026-12-02 10:00:00
+title: Java 集合框架学习笔记
+date: 2026-12-06 20:00:00
 categories:
   - 计算机技术
 tags:
   - Java
+  - 集合框架
+description: 一句话摘要，显示在首页卡片上。
 cover: /img/covers/cover-1.jpg
-description: 一句话摘要。
 ---
 ```
 
-预览确认后提交推送：
+- `title` 是网页上显示的中文标题，可以和文件名不同。
+- `categories` 建议只写一个，会出现在「分类」页。
+- `tags` 可写多个，会出现在「标签」页。
+- `description` 不写也行，首页会截取正文前 500 字。
+- `cover` 不写就用默认封面，四张图在 `source/img/covers/`。
+
+### 预览与发布
 
 ```bash
+cd D:\MyBlog
+hexo s                     # 打开 http://localhost:4000 检查排版
 git add .
-git commit -m "新增文章：文章标题"
+git commit -m "新增文章：Java 集合框架学习笔记"
 git push
 ```
+
+推送后 1 分钟左右 GitHub Actions 自动构建，线上就更新了。
+
+> 图片放进 `source/img/posts/文章名/`，正文里写 `![](/img/posts/文章名/1.png)`，路径以 `/` 开头。
 
 ## 常用配置在哪
 
@@ -57,6 +82,53 @@ git push
 | 流程图渲染 | `scripts/mermaid.js`（把 ```mermaid 交给主题） |
 | 图标字体 | `source/css/fontawesome/`（本地，不依赖 CDN） |
 | 自动部署 | `.github/workflows/pages.yml` |
+
+## 自定义外观
+
+界面的「配置模式」其实就是主题配置文件，不需要在 GitHub 里点任何开关。
+
+**颜色**：`_config.butterfly.yml` 里有一段被注释掉的 `theme_color`，把 `#` 去掉并改色值即可：
+
+```yaml
+theme_color:
+  enable: true
+  main: "#425AEF"            # 主色：按钮、链接、hover
+  paginator: "#00c4b6"
+  button_hover: "#FF7242"
+  text_selection: "#00c4b6"
+  link_color: "#99a9bf"
+  toc_color: "#00c4b6"
+  scrollbar_color: "#425AEF"
+```
+
+改完 `hexo s` 立刻能看到，满意再 push。
+
+**布局与元素**（同一个文件）：
+
+| 想要 | 配置项 |
+| --- | --- |
+| 首页文章卡片样式 | `index_layout: 1~7` |
+| 首页大图高度 | `index_top_img_height: 60vh` |
+| 头像 / 圆角动效 | `avatar.img` / `avatar.effect` |
+| 首页横幅 | `index_img` |
+| 深色模式 | `darkmode.enable` |
+| 文章目录 | `toc.post` / `toc.number` |
+| 代码块风格 | `code_blocks.theme` / `macStyle` |
+| 导航栏菜单 | `menu` |
+| 侧边栏卡片 | `aside.card_*` |
+
+**再深一点的样式**：写进 `source/css/custom.css`，它已经在页面里引用了。比如改正文字号、圆角、行距。
+
+**在 GitHub 网页上改**（不想开 VS Code 时）：
+
+1. 打开 <https://github.com/shrrrrrrrr/shrrrrrrrr.github.io>
+2. 点进 `_config.butterfly.yml`
+3. 右上角铅笔图标 → 直接编辑
+4. 页面底部 `Commit changes`，说明随便写，选 *Commit directly to the main branch*
+5. 顶部 `Actions` 标签页，等最新的 Deploy Hexo Blog 变绿
+6. 刷新博客即可
+
+改错了不要紧，GitHub 的 `History` 能看到每次修改，可以回退。
 
 ## 目录说明
 
@@ -83,8 +155,8 @@ _config.butterfly.yml         主题配置
 
 ## 待办
 
-- [ ] 换掉占位头像 `source/img/avatar.png`（同名覆盖即可）
-- [ ] 把站点标题、简介改成自己的
+- [x] 换成自己的头像 `source/img/avatar.png`
+- [ ] 想换站名时改 `_config.yml` 的 `title`
 - [ ] 需要评论时接入 Giscus：在仓库开启 Discussions，安装 giscus app，把生成的配置填到 `_config.butterfly.yml` 的 `comments` 与 `giscus` 段
 - [ ] 想加统计时可以接不蒜子或 Umami
 
