@@ -70,6 +70,41 @@ git push
 
 > 图片放进 `source/img/posts/文章名/`，正文里写 `![](/img/posts/文章名/1.png)`，路径以 `/` 开头。
 
+## 从压缩包批量导入文章
+
+`tools/` 下有一个导入脚本，适合「外面写好一篇 md + 图片」的情况。
+
+最简单：把 zip **拖到 `tools\导入文章.bat` 上**，它会自动解压、搬图片、改路径、补 front-matter。
+
+命令行方式：
+
+```bash
+cd D:\MyBlog
+powershell -ExecutionPolicy Bypass -File .\tools\import-post.ps1 -Zip "D:\下载\posts.zip"
+```
+
+带参数：
+
+```bash
+powershell -ExecutionPolicy Bypass -File .\tools\import-post.ps1 `
+  -Zip "D:\下载\posts.zip" `
+  -Slug java-collections `
+  -Category 计算机技术 `
+  -Tags "Java,集合框架"
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| `-Zip` | 压缩包路径，必填 |
+| `-Slug` | 网址用的英文名；不填则按文件名，中文名会用 `post-日期时间` |
+| `-Category` | 分类，不填进 uncategorized |
+| `-Tags` | 标签，逗号分隔 |
+| `-DryRun` | 只预演，不写文件 |
+
+脚本会做四件事：解压 → `.md` 写入 `source/_posts/` → 引用的本地图片复制到 `source/img/posts/<slug>/` → 正文路径改成 `/img/posts/<slug>/xxx.png`。跑完会列出张数和找不到的图片。
+
+注意：图片必须和 md 一起放进压缩包；纯网络链接的图片不会被下载。
+
 ## 常用配置在哪
 
 | 想改什么 | 改哪个文件 |
