@@ -54,6 +54,8 @@ git push
 | 分类体系 | 文章 front-matter 的 `categories`，无需单独注册 |
 | 样式微调 | `source/css/custom.css` |
 | 数学公式渲染 | `scripts/katex.js` + `source/css/katex/` |
+| 流程图渲染 | `scripts/mermaid.js`（把 ```mermaid 交给主题） |
+| 图标字体 | `source/css/fontawesome/`（本地，不依赖 CDN） |
 | 自动部署 | `.github/workflows/pages.yml` |
 
 ## 目录说明
