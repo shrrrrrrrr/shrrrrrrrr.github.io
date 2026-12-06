@@ -202,17 +202,37 @@ foreach ($md in $mdFiles) {
     $refs.Add($m.Groups[1].Value)
   }
 
+  # 收集 front-matter 里的封面字段（cover / top_img 等），它们同样指向本地图片
+  $fmBlock = [regex]::Match($text, '(?s)^\s*---\r?\n(.*?)\r?\n---')
+  if ($fmBlock.Success) {
+    $fmText = $fmBlock.Groups[1].Value
+    foreach ($m in [regex]::Matches($fmText, '(?m)^\s*(?:-\s*)?(?:cover|top_img|banner|thumbnail|image|avatar)\s*:\s*(.+?)\s*$')) {
+      $refs.Add($m.Groups[1].Value.Trim().Trim('"').Trim("'"))
+    }
+    # cover 写成列表的情况：  - a.jpg
+    foreach ($m in [regex]::Matches($fmText, '(?m)^\s*-\s*([^\s#]+\.(?:png|jpe?g|webp|gif|avif|svg))\s*$')) {
+      $refs.Add($m.Groups[1].Value.Trim())
+    }
+  }
+
   $imgDir = Join-Path $imgRoot $finalSlug
   $copied = 0
   $missing = New-Object System.Collections.Generic.List[string]
-  $done = @{}
+  $byFile = @{}
 
-  foreach ($ref in ($refs | Select-Object -Unique)) {
-    if ($ref -match '^(https?:|data:|//)') { continue }
-    if ($done.ContainsKey($ref)) { continue }
+  foreach ($ref in ($refs | Where-Object { $_ } | Select-Object -Unique)) {
+    if ($ref -match '^(https?:|data:|//|/|#)') { continue }
+    if ($ref -match '^(true|false|null)$') { continue }
 
     $file = Resolve-LocalImage -ref $ref -mdDir $md.DirectoryName -workRoot $work
     if (-not $file) { $missing.Add($ref); continue }
+
+    # 同一张图被正文和封面同时引用时，只复制一次
+    $key = $file.FullName.ToLower()
+    if ($byFile.ContainsKey($key)) {
+      $text = $text.Replace($ref, $byFile[$key])
+      continue
+    }
 
     $safe = Get-SafeImageName $file.Name
     if (-not $DryRun) {
@@ -227,8 +247,8 @@ foreach ($md in $mdFiles) {
       Copy-Item -LiteralPath $file.FullName -Destination $target -Force
     }
     $newRef = "/img/posts/$finalSlug/$safe"
+    $byFile[$key] = $newRef
     $text = $text.Replace($ref, $newRef)
-    $done[$ref] = $newRef
     $copied++
   }
 

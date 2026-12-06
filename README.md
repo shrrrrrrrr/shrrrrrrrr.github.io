@@ -103,6 +103,8 @@ powershell -ExecutionPolicy Bypass -File .\tools\import-post.ps1 `
 
 脚本会做四件事：解压 → `.md` 写入 `source/_posts/` → 引用的本地图片复制到 `source/img/posts/<slug>/` → 正文路径改成 `/img/posts/<slug>/xxx.png`。跑完会列出张数和找不到的图片。
 
+front-matter 里的 `cover`、`top_img`、`banner`、`thumbnail` 如果写的是本地路径，也会一并复制并改写，同样支持列表形式。同一张图被正文和封面同时引用时只复制一份。
+
 注意：图片必须和 md 一起放进压缩包；纯网络链接的图片不会被下载。
 
 ## 常用配置在哪
