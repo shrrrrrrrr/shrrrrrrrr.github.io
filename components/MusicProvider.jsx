@@ -1,8 +1,25 @@
 'use client';
 
-import { createContext, useContext, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { PlayIcon, PauseIcon } from './Icons';
+
+/**
+ * 音频用模块级单例，不挂在组件树上。
+ * 这样即使路由切换导致 React 重新挂载组件，audio 元素依然是同一个，播放不会中断。
+ */
+const SRC = '/music/in-my-secret-life.mp3';
+let audioEl = null;
+
+function getAudio() {
+  if (typeof window === 'undefined') return null;
+  if (!audioEl) {
+    audioEl = new Audio(SRC);
+    audioEl.preload = 'metadata';
+    audioEl.volume = 0.85;
+  }
+  return audioEl;
+}
 
 const MusicCtx = createContext(null);
 
@@ -12,25 +29,53 @@ export function useMusic() {
   return ctx;
 }
 
-/**
- * 音频元素挂在 layout 里，路由切换时不会卸载，所以播放不会中断。
- * 离开首页后，右下角出现一个迷你播放条。
- */
 export default function MusicProvider({ children }) {
-  const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const pathname = usePathname() || '/';
   const showDock = pathname !== '/';
+  const initialized = useRef(false);
+
+  useEffect(() => {
+    const a = getAudio();
+    if (!a) return;
+
+    const onPlay = () => setPlaying(true);
+    const onPause = () => setPlaying(false);
+    const onTime = () => {
+      if (a.duration) setProgress(a.currentTime / a.duration);
+    };
+    const onEnded = () => {
+      setPlaying(false);
+      setProgress(0);
+    };
+
+    a.addEventListener('play', onPlay);
+    a.addEventListener('pause', onPause);
+    a.addEventListener('timeupdate', onTime);
+    a.addEventListener('ended', onEnded);
+
+    // 组件重新挂载时，把已有状态同步回来
+    setPlaying(!a.paused && !a.ended);
+    if (a.duration) setProgress(a.currentTime / a.duration);
+    initialized.current = true;
+
+    return () => {
+      a.removeEventListener('play', onPlay);
+      a.removeEventListener('pause', onPause);
+      a.removeEventListener('timeupdate', onTime);
+      a.removeEventListener('ended', onEnded);
+    };
+  }, []);
 
   const toggle = async () => {
-    const a = audioRef.current;
+    const a = getAudio();
     if (!a) return;
     if (a.paused) {
       try {
         await a.play();
       } catch {
-        /* 浏览器可能拦截 */
+        /* 浏览器可能拦截自动播放 */
       }
     } else {
       a.pause();
@@ -38,7 +83,7 @@ export default function MusicProvider({ children }) {
   };
 
   const seek = (ratio) => {
-    const a = audioRef.current;
+    const a = getAudio();
     if (!a || !a.duration) return;
     a.currentTime = Math.min(Math.max(ratio, 0), 1) * a.duration;
     setProgress(a.currentTime / a.duration);
@@ -47,22 +92,6 @@ export default function MusicProvider({ children }) {
   return (
     <MusicCtx.Provider value={{ playing, progress, toggle, seek }}>
       {children}
-
-      <audio
-        ref={audioRef}
-        src="/music/in-my-secret-life.mp3"
-        preload="metadata"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onTimeUpdate={(e) => {
-          const a = e.currentTarget;
-          if (a.duration) setProgress(a.currentTime / a.duration);
-        }}
-        onEnded={() => {
-          setPlaying(false);
-          setProgress(0);
-        }}
-      />
 
       {showDock && (
         <div className="music-dock" role="region" aria-label="音乐播放器">

@@ -1,20 +1,45 @@
 import Link from 'next/link';
 import Nav from '../components/Nav';
-import ContactButtons from '../components/ContactModals';
+import CenterCard from '../components/CenterCard';
 import { ClockCard, CalendarCard, MusicCard, LikeCard } from '../components/Widgets';
 import { PencilIcon, GridIcon } from '../components/Icons';
 import { getAllPosts } from '../lib/posts';
 
+/**
+ * 首页是一个以头像卡为中心的环形排布：
+ * 其余卡片围着中心放，按顺时针方向依次入场，最后出现中心卡。
+ */
 export default function Home() {
   const posts = getAllPosts();
   const latest = posts[0];
 
   return (
-    <main className="shell">
-      <div className="home">
-        <div className="col">
-          <Nav />
+    <main className="shell shell-orbit">
+      <div className="orbit">
+        <div className="orbit-item w-write" style={{ left: '62%', top: '8%', '--i': 0 }}>
+          <Link href="/write/" className="write-btn">
+            <PencilIcon />
+            写文章
+          </Link>
+        </div>
 
+        <div className="orbit-item w-clock" style={{ left: '77%', top: '19%', '--i': 1 }}>
+          <ClockCard />
+        </div>
+
+        <div className="orbit-item w-cal" style={{ left: '86%', top: '47%', '--i': 2 }}>
+          <CalendarCard />
+        </div>
+
+        <div className="orbit-item w-music" style={{ left: '74%', top: '80%', '--i': 3 }}>
+          <MusicCard />
+        </div>
+
+        <div className="orbit-item w-like" style={{ left: '52%', top: '88%', '--i': 4 }}>
+          <LikeCard />
+        </div>
+
+        <div className="orbit-item w-latest" style={{ left: '16%', top: '82%', '--i': 5 }}>
           <section className="card" aria-label="最新文章">
             <div className="card-title">
               <span>最新文章</span>
@@ -39,7 +64,11 @@ export default function Home() {
           </section>
         </div>
 
-        <div className="col">
+        <div className="orbit-item w-nav" style={{ left: '10%', top: '42%', '--i': 6 }}>
+          <Nav />
+        </div>
+
+        <div className="orbit-item w-photo" style={{ left: '36%', top: '12%', '--i': 8 }}>
           <section className="card photo-card" aria-label="相册">
             <div className="photo-grid">
               {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -48,60 +77,12 @@ export default function Home() {
             </div>
             <div className="photo-hint">相册整理中</div>
           </section>
-
-          <section className="card welcome-card">
-            <img className="welcome-avatar" src="/avatar.png" alt="头像" />
-            <div className="welcome-greet">Hi, 我是</div>
-            <div className="welcome-line">
-              <em>shrrrrrrrr</em>
-            </div>
-            <div className="clock-sub" style={{ marginTop: 6 }}>记录学习、技术与生活</div>
-
-            <div className="socials">
-              <a className="social-btn" href="https://github.com/shrrrrrrrr" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
-                <GithubGlyph />
-              </a>
-              <ContactButtons />
-            </div>
-          </section>
-
-          <section className="card" aria-label="随机推荐">
-            <div className="card-title"><span>随机推荐</span></div>
-            <Link href="/projects/" className="post-item">
-              <div className="post-thumb" style={{ display: 'grid', placeItems: 'center', color: '#7b888e' }}>
-                <GridIcon />
-              </div>
-              <div>
-                <div className="post-title">PBL 科创育人平台</div>
-                <div className="post-sub">面向「大中小贯通科创育人」的项目式学习管理系统</div>
-                <div className="post-date">大创项目</div>
-              </div>
-            </Link>
-          </section>
         </div>
 
-        <div className="col side">
-          <div className="write-row">
-            <Link href="/write/" className="write-btn">
-              <PencilIcon />
-              写文章
-            </Link>
-          </div>
-
-          <ClockCard />
-          <CalendarCard />
-          <MusicCard />
-          <LikeCard />
+        <div className="orbit-center" style={{ '--i': 9 }}>
+          <CenterCard />
         </div>
       </div>
     </main>
-  );
-}
-
-function GithubGlyph() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.33 1.08 2.9.82.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.9-1.29 2.74-1.02 2.74-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z" />
-    </svg>
   );
 }
