@@ -419,6 +419,11 @@ export default function WritePage() {
           </section>
 
           {status && <div className={`status ${status.type === 'err' ? 'err' : status.type === 'ok' ? 'ok' : ''}`}>{status.msg}</div>}
+
+          <p className="hint">
+            发布需要 GitHub token：Settings → Developer settings → Personal access tokens →
+            Fine-grained tokens，只勾选本仓库的 Contents 读写。token 只存在当前标签页。
+          </p>
         </aside>
       </div>
     </main>
