@@ -1,5 +1,6 @@
 import './globals.css';
 import 'katex/dist/katex.min.css';
+import MusicProvider from '../components/MusicProvider';
 
 export const metadata = {
   title: 'shrrrrrrrr',
@@ -16,7 +17,7 @@ export default function RootLayout({ children }) {
           <span className="blob blob-2" />
           <span className="blob blob-3" />
         </div>
-        {children}
+        <MusicProvider>{children}</MusicProvider>
       </body>
     </html>
   );

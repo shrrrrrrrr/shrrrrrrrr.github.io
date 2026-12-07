@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PlayIcon, PauseIcon, HeartIcon } from './Icons';
+import { useMusic } from './MusicProvider';
 
 export function ClockCard() {
   const [now, setNow] = useState(null);
@@ -53,7 +54,7 @@ export function CalendarCard() {
     today && d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
 
   return (
-    <section className="card" aria-label="日历">
+    <section className="card calendar-card" aria-label="日历">
       <div className="cal-head">
         <span>{`${year}/${month + 1}/${today ? today.getDate() : 1}`}</span>
         <span>周{'日一二三四五六'[base.getDay()]}</span>
@@ -73,41 +74,10 @@ export function CalendarCard() {
 }
 
 export function MusicCard() {
-  const audioRef = useRef(null);
-  const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
-
-  const toggle = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (playing) {
-      audio.pause();
-    } else {
-      try {
-        await audio.play();
-      } catch {
-        /* 浏览器可能拦截自动播放 */
-      }
-    }
-  };
+  const { playing, progress, toggle, seek } = useMusic();
 
   return (
     <section className="card music-card" aria-label="音乐播放器">
-      <audio
-        ref={audioRef}
-        src="/music/in-my-secret-life.mp3"
-        preload="metadata"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onTimeUpdate={(e) => {
-          const a = e.currentTarget;
-          if (a.duration) setProgress((a.currentTime / a.duration) * 100);
-        }}
-        onEnded={() => {
-          setPlaying(false);
-          setProgress(0);
-        }}
-      />
       <div className="music-row">
         <div className="music-meta">
           <div className="music-title">In My Secret Life</div>
@@ -120,13 +90,11 @@ export function MusicCard() {
       <div
         className="music-bar"
         onClick={(e) => {
-          const audio = audioRef.current;
-          if (!audio || !audio.duration) return;
           const rect = e.currentTarget.getBoundingClientRect();
-          audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+          seek((e.clientX - rect.left) / rect.width);
         }}
       >
-        <div className="music-progress" style={{ width: `${progress}%` }} />
+        <div className="music-progress" style={{ width: `${progress * 100}%` }} />
       </div>
     </section>
   );
