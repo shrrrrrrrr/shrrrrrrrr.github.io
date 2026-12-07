@@ -1,35 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
 import ContactButtons from './ContactModals';
 
 export default function CenterCard() {
-  const [open, setOpen] = useState(false);
-
   return (
     <section className="card welcome-card center-card">
-      <img className="welcome-avatar" src="/avatar.png" alt="头像" />
+      <Link href="/me/" className="center-avatar-link" aria-label="查看自我介绍">
+        <img className="welcome-avatar" src="/avatar.png" alt="头像" />
+      </Link>
+
       <div className="welcome-greet">Hi, 我是</div>
       <div className="welcome-line">
-        <em>shrrrrrrrr</em>
+        <Link href="/me/" className="center-name-link">
+          <em>shrrrrrrrr</em>
+        </Link>
       </div>
       <div className="clock-sub">记录学习、技术与生活</div>
-
-      <button
-        className="bio-toggle"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-      >
-        {open ? '收起' : '自我介绍'}
-        <span className={'bio-chevron' + (open ? ' open' : '')}>⌄</span>
-      </button>
-
-      <div className={'bio' + (open ? ' open' : '')}>
-        <p>
-          一个还在读书的学生。平时在学 Java、数据结构与算法、计算机组成原理，也做一点课程项目。
-          这个站用来放学习笔记、项目记录，以及一些生活里的东西。
-        </p>
-      </div>
 
       <div className="socials">
         <a

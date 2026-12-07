@@ -754,42 +754,25 @@ button { font-family: inherit; }
 .orbit-item .write-btn:hover { transform: translateY(-3px) scale(1.03); }
 .nav-item:hover { transform: translateX(3px); }
 
-/* 中心卡：自我介绍 */
+/* 中心卡：头像与昵称可点击 */
 .center-card { padding: 26px 26px 22px; }
-.bio-toggle {
-  margin-top: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.62);
-  color: var(--secondary);
-  font-size: 12.5px;
-  cursor: pointer;
-  transition: color 0.2s, background 0.2s;
+.center-avatar-link {
+  display: inline-block;
+  border-radius: 50%;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
-.bio-toggle:hover { color: var(--brand); background: #fff; }
-.bio-chevron { display: inline-block; transition: transform 0.28s ease; }
-.bio-chevron.open { transform: rotate(180deg); }
-.bio {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.32s ease;
+.center-avatar-link:hover { transform: translateY(-5px) scale(1.03); }
+.center-avatar-link:hover .welcome-avatar { box-shadow: 0 18px 38px rgba(53, 191, 171, 0.3); }
+.center-name-link em {
+  display: inline-block;
+  transition: transform 0.25s ease, color 0.25s ease;
 }
-.bio.open { grid-template-rows: 1fr; }
-.bio > p {
-  overflow: hidden;
-  margin: 0;
-  padding-top: 0;
-  font-size: 12.8px;
-  line-height: 1.75;
-  color: #5a7175;
-  text-align: left;
-  transition: padding-top 0.32s ease;
-}
-.bio.open > p { padding-top: 10px; }
+.center-name-link:hover em { transform: translateY(-3px); color: var(--brand-2); }
+
+/* 自我介绍页 */
+.me-text { font-size: 14px; line-height: 1.85; color: #4a6265; margin: 0; }
+.me-list { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.9; color: #4a6265; }
+.me-list li::marker { color: var(--brand); }
 
 /* 照片墙：拍立得拼贴 */
 .photo-card { padding: 14px; min-height: 226px; }
