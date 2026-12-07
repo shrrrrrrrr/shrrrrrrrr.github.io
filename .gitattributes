@@ -8,3 +8,7 @@
 *.woff2 binary
 *.ttf binary
 *.gif binary
+
+*.mp3 binary
+*.woff2 binary
+*.svg text eol=lf
