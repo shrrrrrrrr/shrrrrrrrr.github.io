@@ -145,7 +145,15 @@ export default function WritePage() {
     return () => clearTimeout(id);
   }, [title, slug, content, summary, tags, category, hidden]);
 
-  const html = useMemo(() => renderMarkdown(content), [content]);
+  const previewContent = useMemo(() => {
+    let text = content;
+    images.forEach((img) => {
+      text = text.split(`__UPLOAD__${img.name}`).join(img.dataUrl);
+    });
+    return text;
+  }, [content, images]);
+
+  const html = useMemo(() => renderMarkdown(previewContent), [previewContent]);
 
   const finalSlug = slug.trim() || slugify(title) || `post-${date.slice(0, 10)}`;
 
