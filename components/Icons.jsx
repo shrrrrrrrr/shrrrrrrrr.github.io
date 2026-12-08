@@ -54,3 +54,56 @@ export const ImageIcon = (p) => (
 export const ArrowIcon = (p) => (
   <svg {...base} {...p}><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>
 );
+
+export const PrevIcon = (p) => (
+  <svg {...base} {...p} fill="currentColor" stroke="none">
+    <rect x="5" y="5" width="2.4" height="14" rx="1" />
+    <path d="M19 6.2v11.6c0 .8-.9 1.3-1.6.8l-8-5.8a1 1 0 0 1 0-1.6l8-5.8c.7-.5 1.6 0 1.6.8z" />
+  </svg>
+);
+
+export const NextIcon = (p) => (
+  <svg {...base} {...p} fill="currentColor" stroke="none">
+    <rect x="16.6" y="5" width="2.4" height="14" rx="1" />
+    <path d="M5 6.2v11.6c0 .8.9 1.3 1.6.8l8-5.8a1 1 0 0 0 0-1.6l-8-5.8C5.9 4.9 5 5.4 5 6.2z" />
+  </svg>
+);
+
+export const LoopIcon = ({ mode = 'list', ...p }) => (
+  <svg {...base} {...p}>
+    {mode === 'shuffle' ? (
+      <>
+        <path d="M16 3h5v5" />
+        <path d="M4 20 21 3" />
+        <path d="M21 16v5h-5" />
+        <path d="M15 15 21 21" />
+        <path d="M4 4l5 5" />
+      </>
+    ) : (
+      <>
+        <path d="M17 2.5 20.5 6 17 9.5" />
+        <path d="M3.5 12v-2A4 4 0 0 1 7.5 6h13" />
+        <path d="M7 21.5 3.5 18 7 14.5" />
+        <path d="M20.5 12v2a4 4 0 0 1-4 4h-13" />
+        {mode === 'one' && <path d="M12 10.2v4.2M12 10.2l-1.2.9" />}
+      </>
+    )}
+  </svg>
+);
+
+export const ListIcon = (p) => (
+  <svg {...base} {...p}>
+    <path d="M9 6h11M9 12h11M9 18h11" />
+    <circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none" />
+    <circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none" />
+    <circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+export const VolumeIcon = (p) => (
+  <svg {...base} {...p}>
+    <path d="M4 9.5h3L12 5v14l-5-4.5H4z" />
+    <path d="M16 8.6a5 5 0 0 1 0 6.8" />
+    <path d="M18.6 6.2a8.5 8.5 0 0 1 0 11.6" />
+  </svg>
+);

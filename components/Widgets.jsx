@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { PlayIcon, PauseIcon, HeartIcon } from './Icons';
+import { PlayIcon, PauseIcon, HeartIcon, PrevIcon, NextIcon, LoopIcon, ListIcon, VolumeIcon } from './Icons';
 import { useMusic } from './MusicProvider';
 
 export function ClockCard() {
@@ -73,29 +73,113 @@ export function CalendarCard() {
   );
 }
 
+function formatTime(sec) {
+  if (!sec || Number.isNaN(sec)) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
 export function MusicCard() {
-  const { playing, progress, toggle, seek } = useMusic();
+  const {
+    tracks, index, track, playing, current, duration, volume, mode, modeLabel,
+    toggle, next, prev, playIndex, seek, changeVolume, cycleMode
+  } = useMusic();
+  const [listOpen, setListOpen] = useState(false);
 
   return (
     <section className="card music-card" aria-label="音乐播放器">
       <div className="music-row">
         <div className="music-meta">
-          <div className="music-title">In My Secret Life</div>
-          <div className="music-artist">Leonard Cohen</div>
+          <div className="music-title">{track.title}</div>
+          <div className="music-artist">{track.artist}</div>
         </div>
-        <button className="music-play" onClick={toggle} aria-label={playing ? '暂停' : '播放'}>
-          {playing ? <PauseIcon /> : <PlayIcon />}
-        </button>
+        <div className="music-controls">
+          <button className="mc-btn" onClick={prev} aria-label="上一首" title="上一首">
+            <PrevIcon width={16} height={16} />
+          </button>
+          <button className="music-play" onClick={toggle} aria-label={playing ? '暂停' : '播放'}>
+            {playing ? <PauseIcon /> : <PlayIcon />}
+          </button>
+          <button className="mc-btn" onClick={next} aria-label="下一首" title="下一首">
+            <NextIcon width={16} height={16} />
+          </button>
+        </div>
       </div>
+
       <div
         className="music-bar"
+        role="progressbar"
+        aria-valuenow={Math.round((current / (duration || 1)) * 100)}
+        aria-valuemin={0}
+        aria-valuemax={100}
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           seek((e.clientX - rect.left) / rect.width);
         }}
       >
-        <div className="music-progress" style={{ width: `${progress * 100}%` }} />
+        <div className="music-progress" style={{ width: `${(current / (duration || 1)) * 100}%` }} />
       </div>
+
+      <div className="music-foot">
+        <span className="music-time">
+          {formatTime(current)} / {formatTime(duration)}
+        </span>
+
+        <div className="music-tools">
+          <button
+            className={'mc-btn' + (mode !== 'list' ? ' on' : '')}
+            onClick={cycleMode}
+            aria-label={modeLabel}
+            title={modeLabel}
+          >
+            <LoopIcon mode={mode} width={16} height={16} />
+          </button>
+
+          <button
+            className="mc-btn"
+            onClick={() => setListOpen((v) => !v)}
+            aria-label="播放列表"
+            aria-expanded={listOpen}
+            title="播放列表"
+          >
+            <ListIcon width={16} height={16} />
+          </button>
+
+          <span className="music-vol">
+            <VolumeIcon width={15} height={15} />
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value={volume}
+              onChange={(e) => changeVolume(Number(e.target.value))}
+              aria-label="音量"
+            />
+          </span>
+        </div>
+      </div>
+
+      {listOpen && (
+        <ul className="music-list">
+          {tracks.map((t, i) => (
+            <li key={t.src}>
+              <button
+                className={'music-item' + (i === index ? ' active' : '')}
+                onClick={() => {
+                  playIndex(i);
+                  setListOpen(false);
+                }}
+              >
+                <span className="music-item-idx">{i === index && playing ? '▶' : i + 1}</span>
+                <span className="music-item-title">{t.title}</span>
+                <span className="music-item-artist">{t.artist}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

@@ -1,24 +1,37 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { PlayIcon, PauseIcon } from './Icons';
+import { PlayIcon, PauseIcon, PrevIcon, NextIcon } from './Icons';
 
 /**
- * 音频用模块级单例，不挂在组件树上。
- * 这样即使路由切换导致 React 重新挂载组件，audio 元素依然是同一个，播放不会中断。
+ * 播放器状态放在模块级：音频元素和播放列表都不挂在组件树上，
+ * 路由切换、组件重挂载都不会中断播放。
  */
-const SRC = '/music/in-my-secret-life.mp3';
+export const TRACKS = [
+  { src: '/music/in-my-secret-life.mp3', title: 'In My Secret Life', artist: 'Leonard Cohen' }
+];
+
+const MODES = ['list', 'one', 'shuffle'];
+const MODE_LABEL = { list: '列表循环', one: '单曲循环', shuffle: '随机播放' };
+
 let audioEl = null;
+const saved = { index: 0, volume: 0.85, mode: 'list' };
 
 function getAudio() {
   if (typeof window === 'undefined') return null;
   if (!audioEl) {
-    audioEl = new Audio(SRC);
+    audioEl = new Audio(TRACKS[saved.index].src);
     audioEl.preload = 'metadata';
-    audioEl.volume = 0.85;
+    audioEl.volume = saved.volume;
   }
   return audioEl;
+}
+
+function loadTrack(audio, index) {
+  saved.index = index;
+  audio.src = TRACKS[index].src;
+  audio.load();
 }
 
 const MusicCtx = createContext(null);
@@ -31,10 +44,13 @@ export function useMusic() {
 
 export default function MusicProvider({ children }) {
   const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [current, setCurrent] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [index, setIndex] = useState(saved.index);
+  const [volume, setVolume] = useState(saved.volume);
+  const [mode, setMode] = useState(saved.mode);
   const pathname = usePathname() || '/';
   const showDock = pathname !== '/';
-  const initialized = useRef(false);
 
   useEffect(() => {
     const a = getAudio();
@@ -43,30 +59,54 @@ export default function MusicProvider({ children }) {
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
     const onTime = () => {
-      if (a.duration) setProgress(a.currentTime / a.duration);
+      setCurrent(a.currentTime || 0);
+      if (a.duration && !Number.isNaN(a.duration)) setDuration(a.duration);
+    };
+    const onMeta = () => {
+      if (a.duration && !Number.isNaN(a.duration)) setDuration(a.duration);
     };
     const onEnded = () => {
-      setPlaying(false);
-      setProgress(0);
+      if (saved.mode === 'one') {
+        a.currentTime = 0;
+        a.play().catch(() => {});
+        return;
+      }
+      if (saved.mode === 'shuffle' && TRACKS.length > 1) {
+        playIndexInternal(Math.floor(Math.random() * TRACKS.length));
+        return;
+      }
+      playIndexInternal((saved.index + 1) % TRACKS.length);
     };
 
     a.addEventListener('play', onPlay);
     a.addEventListener('pause', onPause);
     a.addEventListener('timeupdate', onTime);
+    a.addEventListener('loadedmetadata', onMeta);
     a.addEventListener('ended', onEnded);
 
-    // 组件重新挂载时，把已有状态同步回来
     setPlaying(!a.paused && !a.ended);
-    if (a.duration) setProgress(a.currentTime / a.duration);
-    initialized.current = true;
+    setCurrent(a.currentTime || 0);
+    if (a.duration && !Number.isNaN(a.duration)) setDuration(a.duration);
 
     return () => {
       a.removeEventListener('play', onPlay);
       a.removeEventListener('pause', onPause);
       a.removeEventListener('timeupdate', onTime);
+      a.removeEventListener('loadedmetadata', onMeta);
       a.removeEventListener('ended', onEnded);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  function playIndexInternal(i) {
+    const a = getAudio();
+    if (!a) return;
+    const safe = (i + TRACKS.length) % TRACKS.length;
+    setIndex(safe);
+    loadTrack(a, safe);
+    setCurrent(0);
+    a.play().catch(() => {});
+  }
 
   const toggle = async () => {
     const a = getAudio();
@@ -82,15 +122,62 @@ export default function MusicProvider({ children }) {
     }
   };
 
+  const next = () => {
+    if (saved.mode === 'shuffle' && TRACKS.length > 1) {
+      let n = saved.index;
+      while (n === saved.index) n = Math.floor(Math.random() * TRACKS.length);
+      playIndexInternal(n);
+      return;
+    }
+    playIndexInternal(saved.index + 1);
+  };
+
+  const prev = () => playIndexInternal(saved.index - 1);
+
+  const playIndex = (i) => playIndexInternal(i);
+
   const seek = (ratio) => {
     const a = getAudio();
     if (!a || !a.duration) return;
     a.currentTime = Math.min(Math.max(ratio, 0), 1) * a.duration;
-    setProgress(a.currentTime / a.duration);
+    setCurrent(a.currentTime);
+  };
+
+  const changeVolume = (v) => {
+    const a = getAudio();
+    const val = Math.min(Math.max(v, 0), 1);
+    saved.volume = val;
+    if (a) a.volume = val;
+    setVolume(val);
+  };
+
+  const cycleMode = () => {
+    const nextMode = MODES[(MODES.indexOf(saved.mode) + 1) % MODES.length];
+    saved.mode = nextMode;
+    setMode(nextMode);
+  };
+
+  const value = {
+    tracks: TRACKS,
+    index,
+    track: TRACKS[index],
+    playing,
+    current,
+    duration,
+    volume,
+    mode,
+    modeLabel: MODE_LABEL[mode],
+    toggle,
+    next,
+    prev,
+    playIndex,
+    seek,
+    changeVolume,
+    cycleMode
   };
 
   return (
-    <MusicCtx.Provider value={{ playing, progress, toggle, seek }}>
+    <MusicCtx.Provider value={value}>
       {children}
 
       {showDock && (
@@ -98,8 +185,8 @@ export default function MusicProvider({ children }) {
           <div className="music-dock-meta">
             <span className={'music-dock-dot' + (playing ? ' on' : '')} aria-hidden="true" />
             <div className="music-dock-text">
-              <div className="music-dock-title">In My Secret Life</div>
-              <div className="music-dock-artist">Leonard Cohen</div>
+              <div className="music-dock-title">{value.track.title}</div>
+              <div className="music-dock-artist">{value.track.artist}</div>
             </div>
           </div>
 
@@ -107,7 +194,7 @@ export default function MusicProvider({ children }) {
             className="music-dock-bar"
             role="progressbar"
             aria-label="播放进度"
-            aria-valuenow={Math.round(progress * 100)}
+            aria-valuenow={Math.round((current / (duration || 1)) * 100)}
             aria-valuemin={0}
             aria-valuemax={100}
             onClick={(e) => {
@@ -115,16 +202,20 @@ export default function MusicProvider({ children }) {
               seek((e.clientX - rect.left) / rect.width);
             }}
           >
-            <div className="music-dock-progress" style={{ width: `${progress * 100}%` }} />
+            <div className="music-dock-progress" style={{ width: `${(current / (duration || 1)) * 100}%` }} />
           </div>
 
-          <button
-            className="music-dock-play"
-            onClick={toggle}
-            aria-label={playing ? '暂停' : '播放'}
-          >
-            {playing ? <PauseIcon /> : <PlayIcon />}
-          </button>
+          <div className="music-dock-btns">
+            <button className="dock-btn" onClick={prev} aria-label="上一首">
+              <PrevIcon width={14} height={14} />
+            </button>
+            <button className="music-dock-play" onClick={toggle} aria-label={playing ? '暂停' : '播放'}>
+              {playing ? <PauseIcon /> : <PlayIcon />}
+            </button>
+            <button className="dock-btn" onClick={next} aria-label="下一首">
+              <NextIcon width={14} height={14} />
+            </button>
+          </div>
         </div>
       )}
     </MusicCtx.Provider>

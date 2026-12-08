@@ -642,6 +642,71 @@ button { font-family: inherit; }
 .status.ok { background: rgba(53, 191, 171, 0.12); color: #23806f; }
 .status.err { background: rgba(228, 106, 124, 0.12); color: #b24b5c; }
 
+/* ---------- 播放器控件 ---------- */
+.music-controls { display: flex; align-items: center; gap: 4px; flex: none; }
+.mc-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--secondary);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s, background 0.2s;
+}
+.mc-btn:hover { background: rgba(51, 79, 82, 0.08); color: var(--brand); }
+.mc-btn.on { color: var(--brand); }
+.music-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.music-time { font-size: 11px; color: var(--secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.music-tools { display: flex; align-items: center; gap: 2px; }
+.music-vol { display: flex; align-items: center; gap: 6px; color: var(--secondary); margin-left: 2px; }
+.music-vol input[type="range"] { width: 64px; height: 3px; accent-color: var(--brand); cursor: pointer; }
+.music-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 6px;
+  max-height: 158px;
+  overflow: auto;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.music-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+  color: var(--primary);
+}
+.music-item:hover { background: #fff; }
+.music-item.active { color: var(--brand); font-weight: 600; }
+.music-item-idx { width: 14px; font-size: 10px; color: var(--secondary); flex: none; }
+.music-item-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.music-item-artist { font-size: 11px; color: var(--secondary); flex: none; }
+.music-dock-btns { display: flex; align-items: center; gap: 2px; }
+.dock-btn {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  color: var(--secondary);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+}
+.dock-btn:hover { color: var(--brand); background: rgba(51, 79, 82, 0.08); }
 /* ---------- 响应式 ---------- */
 @media (max-width: 1120px) {
   .home { grid-template-columns: 280px minmax(0, 1fr); }
@@ -733,7 +798,7 @@ button { font-family: inherit; }
 .w-write { width: 150px; display: flex; justify-content: center; }
 .w-clock { width: 240px; }
 .w-cal { width: 280px; }
-.w-music { width: 300px; }
+.w-music { width: 320px; }
 .w-like { width: 130px; }
 .w-latest { width: 280px; }
 .w-nav { width: 250px; }
@@ -804,7 +869,7 @@ button { font-family: inherit; }
   display: flex;
   align-items: center;
   gap: 14px;
-  width: 340px;
+  width: 380px;
   max-width: calc(100vw - 32px);
   padding: 12px 16px;
   background: var(--card-strong);
