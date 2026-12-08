@@ -9,6 +9,10 @@ import { PlayIcon, PauseIcon, PrevIcon, NextIcon } from './Icons';
  * 路由切换、组件重挂载都不会中断播放。
  */
 export const TRACKS = [
+  { src: '/music/sore-wa-ongaku.mp3', title: '所以我放弃了音乐', artist: 'Yorushika' },
+  { src: '/music/kataware-doki.mp3', title: 'かたわれ時', artist: 'RADWIMPS' },
+  { src: '/music/hanabi-taikai.m4a', title: '花火大会', artist: 'RADWIMPS' },
+  { src: '/music/heixiu-kuangxiangqu.mp3', title: '嘿咻狂想曲', artist: '罗小黑战记' },
   { src: '/music/in-my-secret-life.mp3', title: 'In My Secret Life', artist: 'Leonard Cohen' }
 ];
 
